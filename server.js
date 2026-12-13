@@ -65,7 +65,7 @@ app.get("/api/config", (_, res) => {
 async function fetchJson(url) {
   const r = await fetch(url, {
     headers: {
-      "User-Agent": "FortniteReturnTracker/1.2"
+      "User-Agent": "FortniteReturnTracker/1.3"
     }
   });
 
@@ -76,20 +76,20 @@ async function fetchJson(url) {
   return r.json();
 }
 
+// Pobieranie wszystkich dostępnych wariantów grafik
 function getImageVariants(images = {}) {
   return [
-    images.featured,
-    images.icon,
-    images.smallIcon,
-    images.other,
-    images.background
-  ].filter((url, index, arr) =>
-    typeof url === "string" &&
-    url.length > 0 &&
-    arr.indexOf(url) === index
-  );
+    ...new Set(
+      Object.values(images).filter(
+        url =>
+          typeof url === "string" &&
+          url.startsWith("http")
+      )
+    )
+  ];
 }
 
+// Normalizacja kosmetyków, również samochodowych
 function flattenCosmetics(value, out = [], seen = new Set()) {
   if (!value || typeof value !== "object") return out;
 
@@ -100,22 +100,28 @@ function flattenCosmetics(value, out = [], seen = new Set()) {
     return out;
   }
 
+  const itemId =
+    value.id ||
+    value.vehicleId ||
+    value.vehicle_id;
+
   if (
-    typeof value.id === "string" &&
+    typeof itemId === "string" &&
     typeof value.name === "string" &&
     value.images
   ) {
-    if (!seen.has(value.id)) {
-      seen.add(value.id);
+    if (!seen.has(itemId)) {
+      seen.add(itemId);
 
       const imageVariants = getImageVariants(value.images);
 
       out.push({
-        id: value.id,
+        id: itemId,
         name: value.name,
         type:
           value.type?.displayValue ||
           value.type?.value ||
+          value.type ||
           "Kosmetyk",
         rarity:
           value.rarity?.displayValue ||
@@ -138,12 +144,47 @@ function flattenCosmetics(value, out = [], seen = new Set()) {
   return out;
 }
 
-async function getCatalog() {
+// Katalog samochodów z krótkim cache
+let carsCache = [];
+let carsCacheTime = 0;
+
+async function getCarsCatalog() {
+  const now = Date.now();
+
+  if (
+    carsCache.length &&
+    now - carsCacheTime < 10 * 60 * 1000
+  ) {
+    return carsCache;
+  }
+
   const json = await fetchJson(
-    "https://fortnite-api.com/v2/cosmetics/br"
+    "https://fortnite-api.com/v2/cosmetics/cars"
   );
 
-  return flattenCosmetics(json.data || []);
+  carsCache = flattenCosmetics(json.data || []);
+  carsCacheTime = now;
+
+  return carsCache;
+}
+
+// Katalog BR + samochody
+async function getCatalog() {
+  const [brJson, cars] = await Promise.all([
+    fetchJson("https://fortnite-api.com/v2/cosmetics/br"),
+    getCarsCatalog()
+  ]);
+
+  const brItems = flattenCosmetics(brJson.data || []);
+  const combined = [...brItems, ...cars];
+
+  const seen = new Set();
+
+  return combined.filter(item => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
 }
 
 async function getShop() {
@@ -154,20 +195,44 @@ async function getShop() {
   return flattenCosmetics(json.data?.entries || []);
 }
 
-// Alternatywne grafiki konkretnego kosmetyku
+// Grafiki kosmetyków BR i samochodów
 app.get("/api/cosmetic-images/:id", async (req, res) => {
   try {
-    const id = encodeURIComponent(req.params.id);
+    const id = req.params.id;
 
-    const json = await fetchJson(
-      "https://fortnite-api.com/v2/cosmetics/br/" + id
+    // Najpierw próbujemy katalog BR
+    try {
+      const json = await fetchJson(
+        "https://fortnite-api.com/v2/cosmetics/br/" +
+        encodeURIComponent(id)
+      );
+
+      const images = getImageVariants(
+        json.data?.images || {}
+      );
+
+      if (images.length) {
+        return res.json({ images });
+      }
+    } catch {
+      // Jeśli nie ma w BR, szukamy w samochodach
+    }
+
+    // Następnie katalog samochodów
+    const cars = await getCarsCatalog();
+
+    const car = cars.find(item =>
+      item.id.toLowerCase() === id.toLowerCase()
     );
 
-    const images = getImageVariants(
-      json.data?.images || {}
-    );
+    if (car && car.images.length) {
+      return res.json({
+        images: car.images
+      });
+    }
 
-    res.json({ images });
+    res.json({ images: [] });
+
   } catch (e) {
     res.status(502).json({
       images: [],
@@ -195,6 +260,7 @@ app.get("/api/cosmetics", async (req, res) => {
       items: filtered.slice(0, 100),
       totalMatches: filtered.length
     });
+
   } catch (e) {
     res.status(502).json({
       error: "Nie udało się pobrać katalogu kosmetyków.",
@@ -433,6 +499,7 @@ async function pollShop() {
     console.log(
       `[${now}] Sklep sprawdzony; kosmetyków: ${currentIds.size}; rzadkie powroty: ${returnedItems.length}`
     );
+
   } catch (e) {
     console.error(
       "Nie udało się sprawdzić sklepu:",
