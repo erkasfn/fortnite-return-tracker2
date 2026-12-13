@@ -1,7 +1,9 @@
 
 const $ = id => document.getElementById(id);
+
 const KEY = "frt-client-id";
 const LIST = "frt-watchlist";
+const LANG_KEY = "frt-language";
 
 const clientId = localStorage.getItem(KEY) ||
   (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
@@ -10,6 +12,119 @@ localStorage.setItem(KEY, clientId);
 
 let watchlist = JSON.parse(localStorage.getItem(LIST) || "[]");
 let deferredInstall = null;
+let currentLanguage = localStorage.getItem(LANG_KEY) || "pl";
+let currentFilter = "all";
+let shopItems = [];
+let shopCheckedAt = null;
+let timer;
+
+const translations = {
+  pl: {
+    heroEyebrow: "TWÓJ SKLEP. TWOJE ZASADY.",
+    heroDescription: "Dodaj ulubione kosmetyki do obserwowanych i otrzymaj powiadomienie, gdy pojawią się w sklepie.",
+    enablePush: "♧ Włącz powiadomienia",
+    pushInactive: "Powiadomienia nieaktywne",
+    pushActive: "Powiadomienia włączone ✓",
+    schedule: "Automatyczne sprawdzanie: codziennie o 01:05 (czas polski).",
+    collection: "TWOJA KOLEKCJA",
+    watched: "Obserwowane przedmioty",
+    emptyWatchlist: "Nie obserwujesz jeszcze żadnych przedmiotów.",
+    database: "BAZA KOSMETYKÓW",
+    findItem: "Znajdź przedmiot",
+    searchPlaceholder: "Wpisz nazwę skina, kilofa, emotki…",
+    searchHint: "Wpisz nazwę, aby wyszukać kosmetyki.",
+    searchMore: "Wpisz co najmniej 2 znaki.",
+    searching: "Wyszukiwanie…",
+    noResults: "Brak wyników.",
+    live: "NA ŻYWO",
+    currentShop: "Aktualny sklep",
+    refresh: "Odśwież",
+    all: "Wszystkie",
+    skins: "Skórki",
+    pickaxes: "Kilofy",
+    gliders: "Lotnie",
+    loadingShop: "Ładowanie sklepu…",
+    downloadingShop: "Pobieranie sklepu…",
+    noShop: "Brak pozycji sklepu.",
+    watchedTag: "OBSERWOWANY",
+    added: "Dodano",
+    add: "＋ Dodaj",
+    remove: "Usuń",
+    maxItems: "Maksymalnie 100 obserwowanych przedmiotów.",
+    noImage: "BRAK GRAFIKI",
+    noHistory: "Historia zbiera się od uruchomienia trackera",
+    lastSeen: "Ostatnio:",
+    today: "dzisiaj",
+    daysAgo: "dni temu",
+    returns: "Powroty:",
+    lastReturn: "Ostatni powrót:",
+    noData: "Brak danych",
+    checked: "Pobrano:",
+    footer: "Nieoficjalny projekt fanowski, niezwiązany z Epic Games. Dane:",
+    pushUnsupported: "Ta przeglądarka nie obsługuje push.",
+    pushNotReady: "Serwer nie ma jeszcze skonfigurowanych kluczy powiadomień.",
+    pushDenied: "Nie przyznano zgody na powiadomienia.",
+    pushSaveError: "Nie udało się zapisać subskrypcji.",
+    pushError: "Nie udało się włączyć powiadomień.",
+    noType: "Kosmetyk",
+    install: "＋ Zainstaluj",
+    fetched: "Pobrano:"
+  },
+
+  en: {
+    heroEyebrow: "YOUR SHOP. YOUR RULES.",
+    heroDescription: "Add your favorite cosmetics to your watchlist and get notified when they appear in the shop.",
+    enablePush: "♧ Enable notifications",
+    pushInactive: "Notifications inactive",
+    pushActive: "Notifications enabled ✓",
+    schedule: "Automatic checking: every day at 01:05 (Polish time).",
+    collection: "YOUR COLLECTION",
+    watched: "Watched items",
+    emptyWatchlist: "You are not watching any items yet.",
+    database: "COSMETIC DATABASE",
+    findItem: "Find an item",
+    searchPlaceholder: "Enter a skin, pickaxe or emote name…",
+    searchHint: "Enter a name to search for cosmetics.",
+    searchMore: "Enter at least 2 characters.",
+    searching: "Searching…",
+    noResults: "No results found.",
+    live: "LIVE",
+    currentShop: "Current shop",
+    refresh: "Refresh",
+    all: "All",
+    skins: "Skins",
+    pickaxes: "Pickaxes",
+    gliders: "Gliders",
+    loadingShop: "Loading shop…",
+    downloadingShop: "Downloading shop…",
+    noShop: "No shop items available.",
+    watchedTag: "WATCHED",
+    added: "Added",
+    add: "＋ Add",
+    remove: "Remove",
+    maxItems: "Maximum 100 watched items.",
+    noImage: "NO IMAGE",
+    noHistory: "History is being collected since tracker launch",
+    lastSeen: "Last seen:",
+    today: "today",
+    daysAgo: "days ago",
+    returns: "Returns:",
+    lastReturn: "Last return:",
+    noData: "No data",
+    checked: "Updated:",
+    footer: "Unofficial fan project, not affiliated with Epic Games. Data:",
+    pushUnsupported: "This browser does not support push notifications.",
+    pushNotReady: "The server has not configured notification keys yet.",
+    pushDenied: "Notification permission was not granted.",
+    pushSaveError: "Failed to save subscription.",
+    pushError: "Failed to enable notifications.",
+    noType: "Cosmetic",
+    install: "＋ Install",
+    fetched: "Updated:"
+  }
+};
+
+const t = key => translations[currentLanguage][key] || key;
 
 const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
   "&": "&amp;",
@@ -20,9 +135,60 @@ const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
 }[c]));
 
 const placeholder = "data:image/svg+xml;charset=UTF-8," +
-  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="14" fill="#252a38"/><text x="80" y="91" text-anchor="middle" font-size="54" fill="#929bad">?</text><text x="80" y="125" text-anchor="middle" font-size="11" fill="#929bad">BRAK GRAFIKI</text></svg>');
+  encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="14" fill="#252a38"/><text x="80" y="91" text-anchor="middle" font-size="54" fill="#929bad">?</text><text x="80" y="125" text-anchor="middle" font-size="11" fill="#929bad">${t("noImage")}</text></svg>`);
 
 const imageCache = new Map();
+
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage;
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    if (el.dataset.i18nHtml === "heroTitle") {
+      el.innerHTML = currentLanguage === "pl"
+        ? "Nie przegap<br><em>powrotu.</em>"
+        : "Never miss<br><em>a return.</em>";
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+
+  $("language").textContent = currentLanguage === "pl"
+    ? "EN 🇬🇧"
+    : "PL 🇵🇱";
+
+  $("install").textContent = t("install");
+
+  if (Notification.permission === "granted" &&
+      $("pushStatus").dataset.enabled === "1") {
+    $("pushStatus").textContent = t("pushActive");
+  } else if ($("pushStatus").dataset.enabled !== "error") {
+    $("pushStatus").textContent = t("pushInactive");
+  }
+
+  $("count").textContent = `${watchlist.length} / 100`;
+
+  renderList();
+
+  if (shopItems.length) {
+    renderShop();
+  }
+
+  if ($("search").value.trim().length >= 2) {
+    search();
+  }
+}
+
+$("language").onclick = () => {
+  currentLanguage = currentLanguage === "pl" ? "en" : "pl";
+  localStorage.setItem(LANG_KEY, currentLanguage);
+  applyLanguage();
+};
 
 function getAlternativeImages(id) {
   if (imageCache.has(id)) return imageCache.get(id);
@@ -38,13 +204,12 @@ function getAlternativeImages(id) {
   imageCache.set(id, promise);
   return promise;
 }
+
 function testImage(url) {
   return new Promise(resolve => {
     const img = new Image();
-
     img.onload = () => resolve(true);
     img.onerror = () => resolve(false);
-
     img.src = url;
   });
 }
@@ -76,8 +241,6 @@ function bindImages(root) {
   root.querySelectorAll("img[data-item-id]").forEach(img => {
     img.onerror = () => recoverImage(img);
 
-    // Próba odzyskania grafiki także wtedy,
-    // gdy przedmiot od początku nie miał obrazka.
     if (!img.dataset.original) {
       recoverImage(img);
     }
@@ -92,6 +255,7 @@ function imageTag(item) {
     data-original="${esc(url)}"
     src="${esc(url || placeholder)}"
     alt="${esc(item.name)}"
+    loading="lazy"
   >`;
 }
 
@@ -110,18 +274,20 @@ function syncList() {
 }
 
 function date(v) {
-  return v ? new Date(v).toLocaleDateString("pl-PL") : "Brak danych";
+  return v
+    ? new Date(v).toLocaleDateString(currentLanguage === "pl" ? "pl-PL" : "en-GB")
+    : t("noData");
 }
 
 function historyHtml(h) {
   if (!h || !h.known) {
-    return '<div class="history-line"><span class="history-chip">Historia zbiera się od uruchomienia trackera</span></div>';
+    return `<div class="history-line"><span class="history-chip">${t("noHistory")}</span></div>`;
   }
 
   return `<div class="history-line">
-    <span class="history-chip">Ostatnio: ${h.daysSinceSeen === 0 ? "dzisiaj" : h.daysSinceSeen + " dni temu"}</span>
-    <span class="history-chip">Powroty: ${h.returns}</span>
-    <span class="history-chip">Ostatni powrót: ${date(h.lastReturnAt)}</span>
+    <span class="history-chip">${t("lastSeen")} ${h.daysSinceSeen === 0 ? t("today") : h.daysSinceSeen + " " + t("daysAgo")}</span>
+    <span class="history-chip">${t("returns")} ${h.returns}</span>
+    <span class="history-chip">${t("lastReturn")} ${date(h.lastReturnAt)}</span>
   </div>`;
 }
 
@@ -135,11 +301,25 @@ async function getHistory(ids) {
   }
 }
 
+function translatedType(type) {
+  if (currentLanguage !== "en") return type || t("noType");
+
+  const value = String(type || "").toLowerCase();
+
+  if (value.includes("outfit")) return "Skin";
+  if (value.includes("pickaxe")) return "Pickaxe";
+  if (value.includes("glider")) return "Glider";
+  if (value.includes("emote")) return "Emote";
+  if (value.includes("backpack")) return "Back Bling";
+
+  return type || t("noType");
+}
+
 async function renderList() {
   const host = $("watchlist");
 
   if (!watchlist.length) {
-    host.innerHTML = '<p class="muted">Nie obserwujesz jeszcze żadnych przedmiotów.</p>';
+    host.innerHTML = `<p class="muted">${t("emptyWatchlist")}</p>`;
     return;
   }
 
@@ -150,10 +330,10 @@ async function renderList() {
       ${imageTag(x)}
       <div class="item-info">
         <b>${esc(x.name)}</b>
-        <small>${esc(x.type || "Kosmetyk")}</small>
+        <small>${esc(translatedType(x.type))}</small>
         ${historyHtml(stats[x.id])}
       </div>
-      <button class="remove" data-remove="${esc(x.id)}">Usuń</button>
+      <button class="remove" data-remove="${esc(x.id)}">${t("remove")}</button>
     </div>
   `).join("");
 
@@ -171,7 +351,7 @@ function addItem(x) {
   if (watchlist.some(i => i.id === x.id)) return;
 
   if (watchlist.length >= 100) {
-    alert("Maksymalnie 100 obserwowanych przedmiotów.");
+    alert(t("maxItems"));
     return;
   }
 
@@ -180,17 +360,74 @@ function addItem(x) {
   search();
 }
 
-let timer;
+function matchesFilter(item, filter) {
+  if (filter === "all") return true;
+
+  const type = String(item.type || "").toLowerCase();
+  const id = String(item.id || "").toLowerCase();
+
+  if (filter === "outfit") {
+    return type.includes("outfit") || type.includes("skin");
+  }
+
+  if (filter === "pickaxe") {
+    return type.includes("pickaxe");
+  }
+
+  if (filter === "glider") {
+    return type.includes("glider");
+  }
+
+  return true;
+}
+
+function renderShop() {
+  const filtered = shopItems.filter(x => matchesFilter(x, currentFilter));
+
+  $("shop").innerHTML = filtered.length
+    ? `<div class="shop-grid">${filtered.map(x => `
+        <div class="shop-card">
+          ${imageTag(x)}
+          <b title="${esc(x.name)}">${esc(x.name)}</b>
+          ${watchlist.some(w => w.id === x.id)
+            ? `<span class="tag">${t("watchedTag")}</span>`
+            : ""}
+        </div>
+      `).join("")}</div>`
+    : `<p class="muted">${t("noShop")}</p>`;
+
+  bindImages($("shop"));
+
+  if (shopCheckedAt) {
+    $("checkedAt").textContent =
+      t("checked") + " " +
+      new Date(shopCheckedAt).toLocaleString(
+        currentLanguage === "pl" ? "pl-PL" : "en-GB"
+      );
+  }
+}
+
+$("shopFilters").querySelectorAll("[data-filter]").forEach(button => {
+  button.onclick = () => {
+    currentFilter = button.dataset.filter;
+
+    $("shopFilters").querySelectorAll(".filter-btn").forEach(b => {
+      b.classList.toggle("active", b === button);
+    });
+
+    renderShop();
+  };
+});
 
 async function search() {
   const q = $("search").value.trim();
 
   if (q.length < 2) {
-    $("results").innerHTML = '<p class="muted">Wpisz co najmniej 2 znaki.</p>';
+    $("results").innerHTML = `<p class="muted">${t("searchMore")}</p>`;
     return;
   }
 
-  $("results").innerHTML = '<p class="muted">Wyszukiwanie…</p>';
+  $("results").innerHTML = `<p class="muted">${t("searching")}</p>`;
 
   try {
     const r = await fetch("/api/cosmetics?q=" + encodeURIComponent(q));
@@ -206,15 +443,15 @@ async function search() {
           ${imageTag(x)}
           <div class="item-info">
             <b>${esc(x.name)}</b>
-            <small>${esc(x.type)} ${esc(x.rarity)}</small>
+            <small>${esc(translatedType(x.type))} ${esc(x.rarity || "")}</small>
             ${historyHtml(stats[x.id])}
           </div>
           <button data-add="${esc(x.id)}">
-            ${watchlist.some(i => i.id === x.id) ? "Dodano" : "＋ Dodaj"}
+            ${watchlist.some(i => i.id === x.id) ? t("added") : t("add")}
           </button>
         </div>
       `).join("")
-      : '<p class="muted">Brak wyników.</p>';
+      : `<p class="muted">${t("noResults")}</p>`;
 
     bindImages($("results"));
 
@@ -236,7 +473,7 @@ $("search").addEventListener("input", () => {
 });
 
 async function loadShop() {
-  $("shop").innerHTML = '<p class="muted">Pobieranie sklepu…</p>';
+  $("shop").innerHTML = `<p class="muted">${t("downloadingShop")}</p>`;
 
   try {
     const r = await fetch("/api/shop");
@@ -244,22 +481,10 @@ async function loadShop() {
 
     if (!r.ok) throw Error(d.error);
 
-    $("shop").innerHTML = d.items.length
-      ? `<div class="shop-grid">${d.items.map(x => `
-          <div class="shop-card">
-            ${imageTag(x)}
-            <b>${esc(x.name)}</b>
-            ${watchlist.some(w => w.id === x.id)
-              ? '<span class="tag">OBSERWOWANY</span>'
-              : ''}
-          </div>
-        `).join("")}</div>`
-      : '<p class="muted">Brak pozycji sklepu.</p>';
+    shopItems = d.items || [];
+    shopCheckedAt = d.checkedAt;
 
-    bindImages($("shop"));
-
-    $("checkedAt").textContent =
-      "Pobrano: " + new Date(d.checkedAt).toLocaleString("pl-PL");
+    renderShop();
 
   } catch (e) {
     $("shop").innerHTML = `<p class="muted">${esc(e.message)}</p>`;
@@ -280,17 +505,17 @@ function decodeKey(s) {
 async function enablePush() {
   try {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      throw Error("Ta przeglądarka nie obsługuje push.");
+      throw Error(t("pushUnsupported"));
     }
 
     const cfg = await (await fetch("/api/config")).json();
 
     if (!cfg.pushReady) {
-      throw Error("Serwer nie ma jeszcze skonfigurowanych kluczy powiadomień.");
+      throw Error(t("pushNotReady"));
     }
 
     if (await Notification.requestPermission() !== "granted") {
-      throw Error("Nie przyznano zgody na powiadomienia.");
+      throw Error(t("pushDenied"));
     }
 
     const reg = await navigator.serviceWorker.register("/sw.js");
@@ -310,11 +535,13 @@ async function enablePush() {
       body: JSON.stringify({ clientId, subscription: sub })
     });
 
-    if (!r.ok) throw Error("Nie udało się zapisać subskrypcji.");
+    if (!r.ok) throw Error(t("pushSaveError"));
 
-    $("pushStatus").textContent = "Powiadomienia włączone ✓";
+    $("pushStatus").dataset.enabled = "1";
+    $("pushStatus").textContent = t("pushActive");
 
   } catch (e) {
+    $("pushStatus").dataset.enabled = "error";
     $("pushStatus").textContent = e.message;
     alert(e.message);
   }
@@ -341,5 +568,6 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
+applyLanguage();
 syncList();
 loadShop();
