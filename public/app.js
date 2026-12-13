@@ -371,17 +371,57 @@ function normalizeType(type) {
     .replace(/[\s_-]+/g, "");
 }
 
+
 function matchesFilter(item, filter) {
   if (filter === "all") return true;
 
-  const type = normalizeType(item.type);
+  const type = String(item.type || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[\s_-]+/g, "");
+
+  const name = String(item.name || "").toLowerCase();
 
   const categories = {
-    outfit: ["outfit", "skin"],
-    pickaxe: ["pickaxe"],
-    glider: ["glider"],
-    emote: ["emote", "emoji"]
+    outfit: [
+      "outfit",
+      "skin"
+    ],
+    pickaxe: [
+      "pickaxe"
+    ],
+    glider: [
+      "glider"
+    ],
+    emote: [
+      "emote",
+      "emoji"
+    ]
   };
+
+  // Odrzucanie samochodów i kosmetyków pojazdów
+  const vehicleTypes = [
+    "vehicle",
+    "car",
+    "cardecal",
+    "vehiclebody",
+    "vehicledriver",
+    "vehiclemod",
+    "vehicledrift",
+    "vehicledrifttrail",
+    "vehicleboost",
+    "vehiclerim",
+    "vehiclewheel",
+    "vehicledriver",
+    "vehicledriverstyle"
+  ];
+
+  if (
+    vehicleTypes.some(v => type.includes(v)) ||
+    name.includes("vehicle")
+  ) {
+    return false;
+  }
 
   return (categories[filter] || []).includes(type);
 }
