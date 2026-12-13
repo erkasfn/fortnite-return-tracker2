@@ -147,7 +147,7 @@ async function loadShop(){
   const r=await fetch("/api/shop");
   const d=await r.json();
   if(!r.ok)throw Error(d.error);
-  $("shop").innerHTML=d.items.length?`<div class="shop-grid">${d.items.slice(0,60).map(x=>`<div class="shop-card">${imageTag(x)}<b>${esc(x.name)}</b>${watchlist.some(w=>w.id===x.id)?'<span class="tag">OBSERWOWANY</span>':''}</div>`).join("")}</div>`:'<p class="muted">Brak pozycji sklepu.</p>';
+  $("shop").innerHTML=d.items.length?`<div class="shop-grid">${d.items.map(x=>`<div class="shop-card">${imageTag(x)}<b>${esc(x.name)}</b>${watchlist.some(w=>w.id===x.id)?'<span class="tag">OBSERWOWANY</span>':''}</div>`).join("")}</div>`:'<p class="muted">Brak pozycji sklepu.</p>';
   bindImages($("shop"));
   $("checkedAt").textContent="Pobrano: "+new Date(d.checkedAt).toLocaleString("pl-PL");
  }catch(e){
