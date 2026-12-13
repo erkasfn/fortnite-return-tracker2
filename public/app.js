@@ -43,6 +43,7 @@ const translations = {
     skins: "Skórki",
     pickaxes: "Kilofy",
     gliders: "Lotnie",
+    emotes: "Emotki",
     loadingShop: "Ładowanie sklepu…",
     downloadingShop: "Pobieranie sklepu…",
     noShop: "Brak pozycji sklepu.",
@@ -95,6 +96,7 @@ const translations = {
     skins: "Skins",
     pickaxes: "Pickaxes",
     gliders: "Gliders",
+    emotes: "Emotes",
     loadingShop: "Loading shop…",
     downloadingShop: "Downloading shop…",
     noShop: "No shop items available.",
@@ -306,11 +308,11 @@ function translatedType(type) {
 
   const value = String(type || "").toLowerCase();
 
-  if (value.includes("outfit")) return "Skin";
-  if (value.includes("pickaxe")) return "Pickaxe";
-  if (value.includes("glider")) return "Glider";
-  if (value.includes("emote")) return "Emote";
-  if (value.includes("backpack")) return "Back Bling";
+  if (value === "outfit" || value === "skin") return "Skin";
+  if (value === "pickaxe") return "Pickaxe";
+  if (value === "glider") return "Glider";
+  if (value === "emote" || value === "emoji") return "Emote";
+  if (value === "backpack") return "Back Bling";
 
   return type || t("noType");
 }
@@ -360,32 +362,35 @@ function addItem(x) {
   search();
 }
 
+/* FILTROWANIE SKLEPU */
+
+function normalizeType(type) {
+  return String(type || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[\s_-]+/g, "");
+}
+
 function matchesFilter(item, filter) {
   if (filter === "all") return true;
 
-  const type = String(item.type || "").toLowerCase();
-  const id = String(item.id || "").toLowerCase();
+  const type = normalizeType(item.type);
 
-  if (filter === "outfit") {
-    return type.includes("outfit") || type.includes("skin");
-  }
+  const categories = {
+    outfit: ["outfit", "skin"],
+    pickaxe: ["pickaxe"],
+    glider: ["glider"],
+    emote: ["emote", "emoji"]
+  };
 
-  if (filter === "pickaxe") {
-    return type.includes("pickaxe");
-  }
-
-  if (filter === "glider") {
-    return type.includes("glider");
-  }
-
-  return true;
+  return (categories[filter] || []).includes(type);
 }
 
 function renderShop() {
   const filtered = shopItems.filter(x => matchesFilter(x, currentFilter));
 
-  $("shop").innerHTML = filtered.length
-    ? `<div class="shop-grid">${filtered.map(x => `
+  $("shopItems").innerHTML = filtered.length
+    ? filtered.map(x => `
         <div class="shop-card">
           ${imageTag(x)}
           <b title="${esc(x.name)}">${esc(x.name)}</b>
@@ -393,10 +398,10 @@ function renderShop() {
             ? `<span class="tag">${t("watchedTag")}</span>`
             : ""}
         </div>
-      `).join("")}</div>`
+      `).join("")
     : `<p class="muted">${t("noShop")}</p>`;
 
-  bindImages($("shop"));
+  bindImages($("shopItems"));
 
   if (shopCheckedAt) {
     $("checkedAt").textContent =
@@ -473,7 +478,7 @@ $("search").addEventListener("input", () => {
 });
 
 async function loadShop() {
-  $("shop").innerHTML = `<p class="muted">${t("downloadingShop")}</p>`;
+  $("shopItems").innerHTML = `<p class="muted">${t("downloadingShop")}</p>`;
 
   try {
     const r = await fetch("/api/shop");
@@ -487,7 +492,7 @@ async function loadShop() {
     renderShop();
 
   } catch (e) {
-    $("shop").innerHTML = `<p class="muted">${esc(e.message)}</p>`;
+    $("shopItems").innerHTML = `<p class="muted">${esc(e.message)}</p>`;
   }
 }
 
