@@ -1,17 +1,88 @@
+
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10131d"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="/style.css"><title>Fortnite Return Tracker</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131d">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<title>Fortnite Return Tracker</title>
 </head>
 <body>
-<header><div class="brand"><div class="logo">F</div><div><b>FORTNITE</b><span>RETURN TRACKER</span></div></div><button id="install" class="ghost" hidden>＋ Zainstaluj</button></header>
+<header>
+  <div class="brand">
+    <div class="logo">F</div>
+    <div><b>FORTNITE</b><span>RETURN TRACKER</span></div>
+  </div>
+  <div class="header-actions">
+    <button id="language" class="ghost language-btn">EN 🇬🇧</button>
+    <button id="install" class="ghost" hidden>＋ Zainstaluj</button>
+  </div>
+</header>
+
 <main>
-<section class="hero"><p class="eyebrow">TWÓJ SKLEP. TWOJE ZASADY.</p><h1>Nie przegap<br><em>powrotu.</em></h1><p>Dodaj ulubione kosmetyki do obserwowanych i otrzymaj powiadomienie, gdy pojawią się w sklepie.</p><div class="hero-actions"><button id="enablePush" class="primary">♧ Włącz powiadomienia</button><span id="pushStatus" class="status">Powiadomienia nieaktywne</span></div><p class="schedule">Automatyczne sprawdzanie: codziennie o 01:05 (czas polski).</p></section>
-<section class="panel"><div class="section-head"><div><p class="eyebrow">TWOJA KOLEKCJA</p><h2>Obserwowane przedmioty</h2></div><span id="count" class="count">0 / 100</span></div><div id="watchlist" class="watchlist"><p class="muted">Nie obserwujesz jeszcze żadnych przedmiotów.</p></div></section>
-<section class="panel"><p class="eyebrow">BAZA KOSMETYKÓW</p><h2>Znajdź przedmiot</h2><input id="search" type="search" placeholder="Wpisz nazwę skina, kilofa, emotki…"><div id="results" class="results"><p class="muted">Wpisz nazwę, aby wyszukać kosmetyki.</p></div></section>
-<section class="panel"><div class="section-head"><div><p class="eyebrow">NA ŻYWO</p><h2>Aktualny sklep</h2></div><button id="refresh" class="ghost">Odśwież</button></div><div id="shop"><p class="muted">Ładowanie sklepu…</p></div><small id="checkedAt"></small></section>
-<footer>Nieoficjalny projekt fanowski, niezwiązany z Epic Games. Dane: <a href="https://fortnite-api.com/" target="_blank" rel="noreferrer">Fortnite-API</a>.</footer>
-</main><script src="/app.js"></script>
-</body></html>
+<section class="hero">
+  <p class="eyebrow" data-i18n="heroEyebrow">TWÓJ SKLEP. TWOJE ZASADY.</p>
+  <h1 data-i18n-html="heroTitle">Nie przegap<br><em>powrotu.</em></h1>
+  <p data-i18n="heroDescription">Dodaj ulubione kosmetyki do obserwowanych i otrzymaj powiadomienie, gdy pojawią się w sklepie.</p>
+  <div class="hero-actions">
+    <button id="enablePush" class="primary" data-i18n="enablePush">♧ Włącz powiadomienia</button>
+    <span id="pushStatus" class="status" data-i18n="pushInactive">Powiadomienia nieaktywne</span>
+  </div>
+  <p class="schedule" data-i18n="schedule">Automatyczne sprawdzanie: codziennie o 01:05 (czas polski).</p>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow" data-i18n="collection">TWOJA KOLEKCJA</p>
+      <h2 data-i18n="watched">Obserwowane przedmioty</h2>
+    </div>
+    <span id="count" class="count">0 / 100</span>
+  </div>
+  <div id="watchlist" class="watchlist">
+    <p class="muted" data-i18n="emptyWatchlist">Nie obserwujesz jeszcze żadnych przedmiotów.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <p class="eyebrow" data-i18n="database">BAZA KOSMETYKÓW</p>
+  <h2 data-i18n="findItem">Znajdź przedmiot</h2>
+  <input id="search" type="search" placeholder="Wpisz nazwę skina, kilofa, emotki…" data-i18n-placeholder="searchPlaceholder">
+  <div id="results" class="results">
+    <p class="muted" data-i18n="searchHint">Wpisz nazwę, aby wyszukać kosmetyki.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow" data-i18n="live">NA ŻYWO</p>
+      <h2 data-i18n="currentShop">Aktualny sklep</h2>
+    </div>
+    <button id="refresh" class="ghost" data-i18n="refresh">Odśwież</button>
+  </div>
+
+  <div class="filters" id="shopFilters">
+    <button class="filter-btn active" data-filter="all" data-i18n="all">Wszystkie</button>
+    <button class="filter-btn" data-filter="outfit" data-i18n="skins">Skórki</button>
+    <button class="filter-btn" data-filter="pickaxe" data-i18n="pickaxes">Kilofy</button>
+    <button class="filter-btn" data-filter="glider" data-i18n="gliders">Lotnie</button>
+  </div>
+
+  <div id="shop">
+    <p class="muted" data-i18n="loadingShop">Ładowanie sklepu…</p>
+  </div>
+  <small id="checkedAt"></small>
+</section>
+
+<footer>
+  <span data-i18n="footer">Nieoficjalny projekt fanowski, niezwiązany z Epic Games. Dane:</span>
+  <a href="https://fortnite-api.com/" target="_blank" rel="noreferrer">Fortnite-API</a>.
+</footer>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
