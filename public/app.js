@@ -68,7 +68,7 @@ const translations = {
     pushSaveError: "Nie udało się zapisać subskrypcji.",
     pushError: "Nie udało się włączyć powiadomień.",
     noType: "Kosmetyk",
-    install: "＋ Zainstaluj",
+    install: "＋ Pobierz",
     fetched: "Pobrano:"
   },
 
@@ -372,59 +372,27 @@ function normalizeType(type) {
 }
 
 
+
 function matchesFilter(item, filter) {
   if (filter === "all") return true;
 
+  // Pobieramy oryginalny typ kosmetyku
   const type = String(item.type || "")
     .toLowerCase()
     .trim()
     .replace(/[\s_-]+/g, "");
 
-  const name = String(item.name || "").toLowerCase();
-
+  // Kategoryzacja po dokładnym typie
   const categories = {
-    outfit: [
-      "outfit",
-      "skin"
-    ],
-    pickaxe: [
-      "pickaxe"
-    ],
-    glider: [
-      "glider"
-    ],
-    emote: [
-      "emote",
-      "emoji"
-    ]
+    outfit: ["outfit"],
+    pickaxe: ["pickaxe"],
+    glider: ["glider"],
+    emote: ["emote", "emoji"]
   };
-
-  // Odrzucanie samochodów i kosmetyków pojazdów
-  const vehicleTypes = [
-    "vehicle",
-    "car",
-    "cardecal",
-    "vehiclebody",
-    "vehicledriver",
-    "vehiclemod",
-    "vehicledrift",
-    "vehicledrifttrail",
-    "vehicleboost",
-    "vehiclerim",
-    "vehiclewheel",
-    "vehicledriver",
-    "vehicledriverstyle"
-  ];
-
-  if (
-    vehicleTypes.some(v => type.includes(v)) ||
-    name.includes("vehicle")
-  ) {
-    return false;
-  }
 
   return (categories[filter] || []).includes(type);
 }
+
 
 function renderShop() {
   const filtered = shopItems.filter(x => matchesFilter(x, currentFilter));
