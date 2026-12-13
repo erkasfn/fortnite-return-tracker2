@@ -5,48 +5,102 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090817">
+  <meta name="description" content="Fortnite Tracker - obserwuj ulubione przedmioty i otrzymuj powiadomienia o ich powrotach.">
   <title>Fortnite Tracker</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="manifest" href="/manifest.json">
 </head>
 <body>
+
   <header class="header">
-    <div class="brand">
-      <h1>FORTNITE TRACKER</h1>
-      <p data-i18n="subtitle">Śledź swoje ulubione przedmioty</p>
-    </div>
-    <div class="header-actions">
-      <button id="language" class="language-btn">PL / EN</button>
-      <button id="install" class="install-btn" data-i18n="install">Zainstaluj</button>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">F</div>
+        <div class="brand-text">
+          <h1>FORTNITE <span>TRACKER</span></h1>
+          <p data-i18n="heroDescription">Śledź swoje ulubione przedmioty</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="language" class="language-btn">PL / EN</button>
+        <button id="install" class="install-btn" data-i18n="install">Zainstaluj</button>
+      </div>
     </div>
   </header>
 
-  <main>
+  <main class="main">
+
     <section class="hero">
-      <h2 data-i18n="heroTitle">Nie przegap powrotu ulubionych itemów!</h2>
-      <p data-i18n="heroText">Dodaj przedmioty do obserwowanych i otrzymuj powiadomienia.</p>
-      <button id="enablePush" data-i18n="enablePush">Włącz powiadomienia</button>
-      <p id="pushStatus"></p>
+      <div class="hero-content">
+        <span class="hero-label">FORTNITE ITEM TRACKER</span>
+        <h2>Nie przegap powrotu<br><span>ulubionych itemów.</span></h2>
+        <p data-i18n="heroDescription">
+          Dodaj przedmioty do obserwowanych i otrzymuj powiadomienia.
+        </p>
+
+        <button id="enablePush" class="push-button" data-i18n="enablePush">
+          Włącz powiadomienia
+        </button>
+
+        <p id="pushStatus" class="push-status"></p>
+      </div>
+
+      <div class="hero-decoration">
+        <div class="hero-circle"></div>
+        <div class="hero-symbol">FN</div>
+      </div>
     </section>
 
     <section class="section">
-      <h2 data-i18n="watchlist">Obserwowane przedmioty</h2>
+      <div class="section-heading">
+        <div>
+          <span class="section-label">YOUR COLLECTION</span>
+          <h2 data-i18n="collection">Obserwowane przedmioty</h2>
+        </div>
+        <div class="count-box">
+          <span id="count">0</span>
+          <small>ITEMÓW</small>
+        </div>
+      </div>
+
       <div id="watchlist" class="cosmetic-grid"></div>
     </section>
 
     <section class="section">
-      <h2 data-i18n="searchTitle">Wyszukaj przedmiot</h2>
-      <input id="search" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Wpisz nazwę przedmiotu...">
+      <div class="section-heading">
+        <div>
+          <span class="section-label">COSMETIC DATABASE</span>
+          <h2 data-i18n="findItem">Wyszukaj przedmiot</h2>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input
+          id="search"
+          type="search"
+          data-i18n-placeholder="searchPlaceholder"
+          placeholder="Wpisz nazwę przedmiotu..."
+          autocomplete="off"
+        >
+      </div>
+
       <div id="results" class="cosmetic-grid"></div>
     </section>
 
-    <section class="section" id="shop">
-      <div class="section-heading">
-        <h2 data-i18n="shopTitle">Aktualny sklep Fortnite</h2>
-        <button id="refresh" data-i18n="refresh">Odśwież</button>
-      </div>
+    <section class="section shop-section" id="shop">
+      <div class="section-heading shop-heading">
+        <div>
+          <span class="section-label">LIVE ITEM SHOP</span>
+          <h2 data-i18n="currentShop">Aktualny sklep Fortnite</h2>
+          <p id="checkedAt" class="checked-at"></p>
+        </div>
 
-      <p id="checkedAt"></p>
+        <button id="refresh" class="refresh-button" data-i18n="refresh">
+          ↻ Odśwież
+        </button>
+      </div>
 
       <div id="shopFilters" class="filters">
         <button class="filter-btn active" data-filter="all" data-i18n="all">Wszystko</button>
@@ -58,10 +112,12 @@
 
       <div id="shopItems" class="shop-grid"></div>
     </section>
+
   </main>
 
-  <footer>
-    <p>Fortnite Tracker</p>
+  <footer class="footer">
+    <span>FORTNITE TRACKER</span>
+    <p>Fan-made project · Not affiliated with Epic Games</p>
   </footer>
 
   <script src="/app.js"></script>
