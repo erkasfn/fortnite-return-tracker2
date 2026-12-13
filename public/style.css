@@ -527,3 +527,23 @@ footer {
     flex-basis: 50px;
   }
 }
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+img,
+.item,
+.shop-card,
+.section,
+main,
+header {
+  max-width: 100%;
+  min-width: 0;
+}
