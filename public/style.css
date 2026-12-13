@@ -587,3 +587,113 @@ button {
     font-size: 9px;
   }
 }
+
+/* ===== ULUBIONE PRZEDMIOTY ===== */
+
+#watchlist {
+  gap: 14px;
+}
+
+#watchlist > * {
+  position: relative;
+  min-width: 0;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(151,115,255,.2);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1a1b30, #111321);
+  box-shadow: 0 5px 18px rgba(0,0,0,.15);
+  transition: transform .2s, border-color .2s;
+}
+
+#watchlist > *:hover {
+  transform: translateY(-3px);
+  border-color: rgba(151,115,255,.55);
+}
+
+#watchlist img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: 9px;
+  background: rgba(255,255,255,.035);
+}
+
+#watchlist h3,
+#watchlist h4,
+#watchlist strong {
+  display: block;
+  margin: 10px 0 6px;
+  color: #f5f3ff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+#watchlist p,
+#watchlist small,
+#watchlist span {
+  color: #a4a5ba;
+  font-size: 10px;
+}
+
+#watchlist button {
+  width: 100%;
+  min-height: 31px;
+  margin-top: 9px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255,100,130,.2);
+  border-radius: 8px;
+  background: rgba(255,75,110,.09);
+  color: #ff91a8;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+#watchlist button:hover {
+  background: rgba(255,75,110,.18);
+}
+
+/* ===== MNIEJSZE NAZWY ITEMÓW W SKLEPIE ===== */
+
+#shopItems h3,
+#shopItems h4,
+#shopItems strong {
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+#shopItems p,
+#shopItems small {
+  font-size: 9px;
+}
+
+#shopItems button {
+  font-size: 10px;
+}
+
+@media (max-width: 700px) {
+  #watchlist > * {
+    padding: 6px;
+    border-radius: 10px;
+  }
+
+  #watchlist h3,
+  #watchlist h4,
+  #watchlist strong {
+    font-size: 10px;
+  }
+
+  #watchlist button {
+    min-height: 27px;
+    font-size: 9px;
+  }
+
+  #shopItems h3,
+  #shopItems h4,
+  #shopItems strong {
+    font-size: 9px;
+  }
+}
+
