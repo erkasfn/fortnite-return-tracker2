@@ -697,3 +697,188 @@ button {
   }
 }
 
+
+/* ==================================
+   KARTY ULUBIONYCH I WYSZUKIWANIA
+================================== */
+
+#watchlist .item,
+#results .item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 10px;
+  gap: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(151,115,255,.2);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1a1b30, #111321);
+  box-shadow: 0 5px 18px rgba(0,0,0,.18);
+  transition: .2s ease;
+}
+
+#watchlist .item:hover,
+#results .item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(151,115,255,.55);
+  box-shadow: 0 9px 24px rgba(100,75,180,.12);
+}
+
+#watchlist .item > img,
+#results .item > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: 10px;
+  background: rgba(255,255,255,.035);
+}
+
+#watchlist .item-info,
+#results .item-info {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#watchlist .item-info b,
+#results .item-info b {
+  color: #f5f3ff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+#watchlist .item-info small,
+#results .item-info small {
+  color: #a78aff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+#watchlist .history-line,
+#results .history-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+#watchlist .history-chip,
+#results .history-chip {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 7px;
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 7px;
+  background: rgba(255,255,255,.035);
+  color: #aeb0c4;
+  font-size: 9px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+#watchlist .item .remove,
+#results .item button[data-add] {
+  width: 100%;
+  min-height: 33px;
+  margin-top: auto;
+  padding: 7px;
+  border: 1px solid rgba(151,115,255,.25);
+  border-radius: 9px;
+  background: rgba(151,115,255,.1);
+  color: #c5b3ff;
+  font-size: 10px;
+  font-weight: 800;
+  transition: .2s;
+}
+
+#watchlist .item .remove {
+  border-color: rgba(255,100,130,.2);
+  background: rgba(255,75,110,.08);
+  color: #ff91a8;
+}
+
+#watchlist .item .remove:hover {
+  background: rgba(255,75,110,.2);
+}
+
+#results .item button[data-add]:hover {
+  background: rgba(151,115,255,.22);
+}
+
+/* PUSTA LISTA */
+
+#watchlist > .muted {
+  grid-column: 1 / -1;
+  padding: 20px;
+  border: 1px dashed rgba(151,115,255,.25);
+  border-radius: 12px;
+  color: #9295aa;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* MNIEJSZE NAZWY W SKLEPIE */
+
+#shopItems .shop-card > b {
+  display: block;
+  padding: 7px 5px;
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#shopItems .shop-card .tag {
+  display: inline-block;
+  margin: 3px 5px 7px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(151,115,255,.15);
+  color: #c5b3ff;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+@media (max-width: 700px) {
+  #watchlist .item,
+  #results .item {
+    padding: 6px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+
+  #watchlist .item-info b,
+  #results .item-info b {
+    font-size: 10px;
+  }
+
+  #watchlist .item-info small,
+  #results .item-info small {
+    font-size: 9px;
+  }
+
+  #watchlist .history-chip,
+  #results .history-chip {
+    padding: 4px;
+    font-size: 8px;
+  }
+
+  #watchlist .item .remove,
+  #results .item button[data-add] {
+    min-height: 28px;
+    padding: 5px;
+    font-size: 9px;
+  }
+
+  #shopItems .shop-card > b {
+    font-size: 9px;
+  }
+}
+
