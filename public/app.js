@@ -27,34 +27,17 @@ const imageCache = new Map();
 function getAlternativeImages(id) {
   if (imageCache.has(id)) return imageCache.get(id);
 
-  const promise = fetch(
-    "https://fortnite-api.com/v2/cosmetics/br/" + encodeURIComponent(id)
-  )
+  const promise = fetch("/api/cosmetic-images/" + encodeURIComponent(id))
     .then(r => {
-      if (!r.ok) throw Error("API error");
+      if (!r.ok) throw new Error("API error");
       return r.json();
     })
-    .then(d => {
-      const images = d?.data?.images || {};
-
-      return [
-        images.featured,
-        images.icon,
-        images.smallIcon,
-        images.other,
-        images.background
-      ].filter((url, i, arr) =>
-        typeof url === "string" &&
-        url.length > 0 &&
-        arr.indexOf(url) === i
-      );
-    })
+    .then(d => d.images || [])
     .catch(() => []);
 
   imageCache.set(id, promise);
   return promise;
 }
-
 function testImage(url) {
   return new Promise(resolve => {
     const img = new Image();
